@@ -1,0 +1,21 @@
+data_source:
+  # local for now - swap to a DB/S3 path here later without touching
+  # data_ingestion.py logic, just how it reads this key
+  raw_data_path: data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv
+
+training:
+  random_state: 42
+  cv_folds: 5
+  randomized_search_n_iter: 8
+  f1_min_threshold: 0.5
+
+mlflow:
+  experiment_name: telecom-churn-prediction
+  tracking_uri: null   # null = local ./mlruns, set to a remote server URI later
+
+model_registry:
+  # used by model_evaluation.py to decide whether a newly trained model
+  # is actually allowed to replace the one currently in artifacts/, and
+  # by predict_pipeline.py to serve the currently-live model
+  current_model_path: artifacts/production/model.pkl
+  current_preprocessor_path: artifacts/production/preprocessor.pkl

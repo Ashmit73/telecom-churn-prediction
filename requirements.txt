@@ -1,0 +1,13 @@
+
+pandas
+numpy
+scikit-learn==1.5.0
+xgboost
+lightgbm
+mlflow
+pyyaml
+fastapi
+uvicorn[standard]
+streamlit
+requests
+pytest

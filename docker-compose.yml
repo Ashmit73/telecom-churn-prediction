@@ -1,0 +1,30 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports:
+      - "8000:8000"
+    volumes:
+      # mounted, not baked into the image - so retraining on the host
+      # (or in a scheduled job) makes the new model available to the
+      # running container without a rebuild/redeploy
+      - ./artifacts/production:/app/artifacts/production
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile.streamlit
+    ports:
+      - "8501:8501"
+    environment:
+      # service name "api", not localhost - containers reach each other
+      # by service name on the docker-compose network
+      - API_URL=http://api:8000
+    depends_on:
+      - api

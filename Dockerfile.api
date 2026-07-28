@@ -1,0 +1,25 @@
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# system deps some ML libs (xgboost/lightgbm) need at build time
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY src/ ./src/
+COPY api/ ./api/
+COPY setup.py .
+# artifacts/production/ (trained model + preprocessor) is NOT copied here -
+# it's mounted as a volume in docker-compose.yml instead, so retraining
+# doesn't require rebuilding this image, and the build doesn't fail if
+# you haven't trained a model yet
+
+EXPOSE 8000
+
+# no --reload here - that's a dev-only flag, production containers run
+# the app as-is and get restarted on redeploy instead
+CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]

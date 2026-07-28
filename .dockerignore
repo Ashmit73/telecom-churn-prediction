@@ -1,0 +1,26 @@
+.git
+.gitignore
+.dockerignore
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.venv
+venv/
+
+# large/raw data and notebooks don't belong in a serving image
+data/
+notebooks/
+mlruns/
+logs/
+images/
+*.ipynb
+
+# artifacts/production is mounted as a volume in docker-compose, not
+# baked in - other timestamped run folders definitely shouldn't ship
+artifacts/
+
+.streamlit/
+tests/
+.pytest_cache/
+*.egg-info/
